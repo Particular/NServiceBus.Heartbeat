@@ -3,10 +3,12 @@
     using System;
     using System.Collections.Generic;
     using System.Text.Json;
+    using System.Text.Json.Serialization;
     using System.Threading;
     using System.Threading.Tasks;
     using Performance.TimeToBeReceived;
     using Routing;
+    using ServiceControl.Plugin.Heartbeat.Messages;
     using Transport;
 
     class ServiceControlBackend
@@ -17,19 +19,21 @@
             this.receiveAddresses = receiveAddresses;
         }
 
-        public Task Send(object messageToSend, TimeSpan timeToBeReceived, IMessageDispatcher dispatcher, CancellationToken cancellationToken = default)
-        {
-            var body = Serialize(messageToSend);
-            return Send(body, messageToSend.GetType().FullName, timeToBeReceived, dispatcher, cancellationToken);
-        }
+        public Task Send(EndpointHeartbeat message, TimeSpan timeToBeReceived, IMessageDispatcher dispatcher, CancellationToken cancellationToken = default) =>
+            Send(Serialize(message), message, timeToBeReceived, dispatcher, cancellationToken);
 
-        internal static byte[] Serialize(object messageToSend) => JsonSerializer.SerializeToUtf8Bytes(messageToSend);
+        public Task Send(RegisterEndpointStartup message, TimeSpan timeToBeReceived, IMessageDispatcher dispatcher, CancellationToken cancellationToken = default) =>
+            Send(Serialize(message), message, timeToBeReceived, dispatcher, cancellationToken);
 
-        Task Send(byte[] body, string messageType, TimeSpan timeToBeReceived, IMessageDispatcher dispatcher, CancellationToken cancellationToken)
+        internal static byte[] Serialize(EndpointHeartbeat message) => JsonSerializer.SerializeToUtf8Bytes(message, ServiceControlBackendJsonContext.Default.EndpointHeartbeat);
+
+        internal static byte[] Serialize(RegisterEndpointStartup message) => JsonSerializer.SerializeToUtf8Bytes(message, ServiceControlBackendJsonContext.Default.RegisterEndpointStartup);
+
+        Task Send(byte[] body, object message, TimeSpan timeToBeReceived, IMessageDispatcher dispatcher, CancellationToken cancellationToken)
         {
             var headers = new Dictionary<string, string>
             {
-                [Headers.EnclosedMessageTypes] = messageType,
+                [Headers.EnclosedMessageTypes] = message.GetType().FullName,
                 [Headers.ContentType] = ContentTypes.Json,
                 [Headers.MessageIntent] = sendIntent
             };
@@ -49,4 +53,8 @@
         readonly string destinationQueue;
         readonly ReceiveAddresses receiveAddresses; // note that ReceiveAddresses will be null on send-only endpoints
     }
+
+    [JsonSerializable(typeof(EndpointHeartbeat))]
+    [JsonSerializable(typeof(RegisterEndpointStartup))]
+    partial class ServiceControlBackendJsonContext : JsonSerializerContext;
 }
