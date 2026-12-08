@@ -1,0 +1,22 @@
+The following nullable warnings are present in NServiceBus.Heartbeat.csproj.
+Changes that make this list longer should not be approved.
+-----
+
+src/NServiceBus.Heartbeat/HeartbeatSender.cs
+  CS8618: Non-nullable field 'stopSendingTokenSource' must contain a non-null value when exiting constructor. Consider adding the 'required' modifier or declaring the field as nullable.
+
+src/NServiceBus.Heartbeat/HeartbeatsFeature.cs
+  CS8604: Possible null reference argument for parameter 'receiveAddresses' in 'ServiceControlBackend.ServiceControlBackend(string destinationQueue, ReceiveAddresses receiveAddresses)'.
+
+src/NServiceBus.Heartbeat/Messages/EndpointHeartbeat.cs
+  CS8618: Non-nullable property 'EndpointName' must contain a non-null value when exiting constructor. Consider adding the 'required' modifier or declaring the property as nullable.
+  CS8618: Non-nullable property 'Host' must contain a non-null value when exiting constructor. Consider adding the 'required' modifier or declaring the property as nullable.
+
+src/NServiceBus.Heartbeat/Messages/RegisterEndpointStartup.cs
+  CS8618: Non-nullable property 'Endpoint' must contain a non-null value when exiting constructor. Consider adding the 'required' modifier or declaring the property as nullable.
+  CS8618: Non-nullable property 'Host' must contain a non-null value when exiting constructor. Consider adding the 'required' modifier or declaring the property as nullable.
+  CS8618: Non-nullable property 'HostDisplayName' must contain a non-null value when exiting constructor. Consider adding the 'required' modifier or declaring the property as nullable.
+  CS8618: Non-nullable property 'HostProperties' must contain a non-null value when exiting constructor. Consider adding the 'required' modifier or declaring the property as nullable.
+
+src/NServiceBus.Heartbeat/ServiceControlBackend.cs
+  CS8601: Possible null reference assignment.
