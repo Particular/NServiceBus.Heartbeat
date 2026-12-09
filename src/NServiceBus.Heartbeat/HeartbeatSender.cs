@@ -107,7 +107,7 @@
             }
         }
 
-        CancellationTokenSource stopSendingTokenSource;
+        CancellationTokenSource? stopSendingTokenSource;
 
         readonly IMessageDispatcher dispatcher;
         readonly HostInformation hostInfo;

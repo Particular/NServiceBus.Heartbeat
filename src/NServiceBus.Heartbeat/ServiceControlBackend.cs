@@ -13,7 +13,7 @@
 
     class ServiceControlBackend
     {
-        public ServiceControlBackend(string destinationQueue, ReceiveAddresses receiveAddresses)
+        public ServiceControlBackend(string destinationQueue, ReceiveAddresses? receiveAddresses)
         {
             this.destinationQueue = destinationQueue;
             this.receiveAddresses = receiveAddresses;
@@ -33,7 +33,7 @@
         {
             var headers = new Dictionary<string, string>
             {
-                [Headers.EnclosedMessageTypes] = message.GetType().FullName,
+                [Headers.EnclosedMessageTypes] = message.GetType().FullName!,
                 [Headers.ContentType] = ContentTypes.Json,
                 [Headers.MessageIntent] = sendIntent
             };
@@ -51,7 +51,7 @@
 
         readonly string sendIntent = MessageIntent.Send.ToString();
         readonly string destinationQueue;
-        readonly ReceiveAddresses receiveAddresses; // note that ReceiveAddresses will be null on send-only endpoints
+        readonly ReceiveAddresses? receiveAddresses; // note that ReceiveAddresses will be null on send-only endpoints
     }
 
     [JsonSerializable(typeof(EndpointHeartbeat))]
