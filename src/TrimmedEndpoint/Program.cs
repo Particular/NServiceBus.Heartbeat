@@ -21,6 +21,15 @@ configuration.UseSerialization<SystemJsonSerializer>().Options(new JsonSerialize
 });
 var storageDirectory = Path.Combine(Path.GetTempPath(), "nservicebus-learning-trimmed");
 configuration.UseTransport<LearningTransport>().StorageDirectory(storageDirectory);
+const string serviceControlQueue = "Particular.ServiceControl";
+var serviceControlQueueDirectory = Path.Combine(storageDirectory, serviceControlQueue);
+if (Directory.Exists(serviceControlQueueDirectory))
+{
+    Directory.Delete(serviceControlQueueDirectory, recursive: true);
+}
+// The learning transport only delivers to queue directories that already exist.
+Directory.CreateDirectory(serviceControlQueueDirectory);
+configuration.SendHeartbeatTo(serviceControlQueue, frequency: TimeSpan.FromMilliseconds(500));
 configuration.UsePersistence<LearningPersistence>();
 // The learning saga persister serializes saga data with System.Text.Json; provide source-generated metadata for AOT.
 configuration.GetSettings().Set("LearningSagaPersistence.SerializerOptions", new JsonSerializerOptions
@@ -59,6 +68,9 @@ await WaitFor(() => OrderSaga.Started && OrderSaga.TimedOut);
 // Saga handle path (correlated via OrderId).
 await session.SendLocal<HandleOrderCommand>(new HandleOrderCommand { OrderId = "order-1" });
 await WaitFor(() => OrderSaga.Handled);
+
+// Heartbeat path: the learning transport writes the heartbeat into the ServiceControl queue directory.
+await WaitFor(() => QueueContains(serviceControlQueueDirectory, "EndpointHeartbeat"));
 
 // Outgoing-only AddMessageType path: routing to a non-existent queue exercises metadata + serialization only.
 await session.Send<OutgoingCommand>("NonExistentQueue", new OutgoingCommand { SomeValue = "outgoing" });
@@ -131,8 +143,29 @@ if (!ReplacesIncomingMessageInstance.Replaced || !MyHandler.ReceivedReplacedInst
     return 6;
 }
 
+if (!QueueContains(serviceControlQueueDirectory, "EndpointHeartbeat"))
+{
+    Console.Error.WriteLine($"No heartbeat message was found in '{serviceControlQueueDirectory}'.");
+    return 7;
+}
+
 Console.WriteLine("TRIM-VALIDATION-SUCCESS");
 return 0;
+
+static bool QueueContains(string queueDirectory, string text) =>
+    Directory.Exists(queueDirectory) &&
+    Directory.EnumerateFiles(queueDirectory, "*", SearchOption.AllDirectories)
+        .Any(file =>
+        {
+            try
+            {
+                return File.ReadAllText(file).Contains(text);
+            }
+            catch (IOException)
+            {
+                return false;
+            }
+        });
 
 static async Task WaitFor(Func<bool> condition, int iterations = 150)
 {
