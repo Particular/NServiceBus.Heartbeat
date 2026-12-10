@@ -7,4 +7,5 @@
   <Project Path="NServiceBus.Heartbeat.AcceptanceTests/NServiceBus.Heartbeat.AcceptanceTests.csproj" />
   <Project Path="NServiceBus.Heartbeat.Tests/NServiceBus.Heartbeat.Tests.csproj" />
   <Project Path="NServiceBus.Heartbeat/NServiceBus.Heartbeat.csproj" />
+  <Project Path="TrimmedEndpoint/TrimmedEndpoint.csproj" />
 </Solution>
