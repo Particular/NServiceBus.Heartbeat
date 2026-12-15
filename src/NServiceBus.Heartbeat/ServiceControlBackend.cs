@@ -56,5 +56,5 @@
 
     [JsonSerializable(typeof(EndpointHeartbeat))]
     [JsonSerializable(typeof(RegisterEndpointStartup))]
-    partial class ServiceControlBackendJsonContext : JsonSerializerContext;
+    sealed partial class ServiceControlBackendJsonContext : JsonSerializerContext;
 }
