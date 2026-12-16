@@ -5,10 +5,12 @@
     <SignAssembly>true</SignAssembly>
     <AssemblyOriginatorKeyFile>..\NServiceBus.snk</AssemblyOriginatorKeyFile>
     <Description>Send heartbeat monitoring messages from NServiceBus endpoints</Description>
+    <IsAotCompatible>true</IsAotCompatible>
+    <Nullable>enable</Nullable>
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="NServiceBus" Version="10.2.11" />
+    <PackageReference Include="NServiceBus" Version="10.3.0-alpha.4" />
   </ItemGroup>
 
   <ItemGroup>

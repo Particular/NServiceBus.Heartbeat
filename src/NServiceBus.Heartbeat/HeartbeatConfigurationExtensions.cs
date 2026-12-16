@@ -37,7 +37,7 @@
                 settings.Set("NServiceBus.Heartbeat.Ttl", timeToLive.Value);
             }
 
-            settings.AddStartupDiagnosticsSection("Manifest-HearbeatsQueue", serviceControlQueue);
+            settings.AddStartupDiagnosticsSection("Manifest-HearbeatsQueue", serviceControlQueue, ServiceControlBackendJsonContext.Default.String);
 
             config.EnableFeature<HeartbeatsFeature>();
         }
