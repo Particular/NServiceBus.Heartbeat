@@ -52,7 +52,7 @@
             {
                 [Headers.EnclosedMessageTypes] = messageType,
                 [Headers.ContentType] = ContentTypes.Json,
-                [Headers.MessageIntent] = sendIntent
+                [Headers.MessageIntent] = SendIntent
             };
 
             if (receiveAddresses != null)
@@ -66,7 +66,7 @@
             return dispatcher.Dispatch(new TransportOperations(operation), new TransportTransaction(), cancellationToken);
         }
 
-        readonly string sendIntent = MessageIntent.Send.ToString();
+        const string SendIntent = nameof(MessageIntent.Send);
         readonly string destinationQueue;
         readonly ReceiveAddresses? receiveAddresses; // note that ReceiveAddresses will be null on send-only endpoints
     }
